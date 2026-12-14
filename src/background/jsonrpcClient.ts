@@ -22,6 +22,16 @@ export class jsonrpcClient {
     constructor(private store: BackgroundStore) {
         this.kprpcClient = new kprpcClient(store);
         this.kprpcClient.startWebsocketSessionManager();
+        chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
+            if (request?.action === "GetOpenDatabases") {
+                sendResponse(
+                    (this.store.state.KeePassDatabases || []).map(d => ({
+                        name: d.name,
+                        fileName: d.fileName
+                    }))
+                );
+            }
+        });
     }
 
     sessionManagerForFilename(dbFileName: string) {
@@ -200,12 +210,21 @@ export class jsonrpcClient {
         const results: Entry[] = [];
         for (const sessionResponse of sessionResponses) {
             if (sessionResponse.resultWrapper?.result?.[0]) {
-                const db = DatabaseSummary.fromKPRPCDatabaseSummaryDTO(
-                    sessionResponse.resultWrapper.result[0].db
-                );
+                // One KeePassRPC session can return entries from several open databases,
+                // so resolve each entry's own db instead of reusing result[0].db for all.
+                const firstDb = sessionResponse.resultWrapper.result[0].db;
+                const dbCache = new Map<string, DatabaseSummary>();
+                const dbFor = (dto: DatabaseDto) => {
+                    const source = dto || firstDb;
+                    const key = (source?.fileName || "") + "|" + (source?.name || "");
+                    if (!dbCache.has(key)) {
+                        dbCache.set(key, DatabaseSummary.fromKPRPCDatabaseSummaryDTO(source));
+                    }
+                    return dbCache.get(key);
+                };
                 results.push(
                     ...sessionResponse.resultWrapper.result.map((res: EntryDto) =>
-                        Entry.fromKPRPCEntryDTO(res, db)
+                        Entry.fromKPRPCEntryDTO(res, dbFor(res.db))
                     )
                 );
             }
