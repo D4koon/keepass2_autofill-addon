@@ -854,5 +854,57 @@
     "list_version_upgrade_current": {
         "message": "KeeLink is now maintained as an independent, KeePass-only fork of Kee;The Kee Vault integration and its online account features have been removed;Internal clean-up and bug fixes",
         "description": "Changes for the current version. Multiple items MUST be separated by a semicolon (;). Do not use a semi-colon except as a list-item (new line) separator."
-    }
+    },
+  "dbColors_heading": {
+    "message": "Database colours",
+    "description": "Database colours setting"
+  },
+  "dbColors_explanation": {
+    "message": "Entries are coloured by the KeePass database they come from. Add a database name (as set in KeePass Database Settings > Name, or file name without .kdbx if empty) and pick a colour. Databases not listed get an automatic colour.",
+    "description": "Database colours setting"
+  },
+  "dbColors_add_row": {
+    "message": "+ Add database",
+    "description": "Database colours setting"
+  },
+  "dbColors_add_open": {
+    "message": "+ Add open KeePass databases",
+    "description": "Database colours setting"
+  },
+  "dbColors_name_placeholder": {
+    "message": "Database name",
+    "description": "Database colours setting"
+  },
+  "dbColors_remove_row": {
+    "message": "Remove",
+    "description": "Database colours setting"
+  },
+  "dbColorStyle_label": {
+    "message": "Colour style",
+    "description": "Database colours setting"
+  },
+  "dbColorStyle_barAndBackground": {
+    "message": "Bar on the left + light background",
+    "description": "Database colours setting"
+  },
+  "dbColorStyle_bar": {
+    "message": "Bar on the left",
+    "description": "Database colours setting"
+  },
+  "dbColorStyle_background": {
+    "message": "Light background",
+    "description": "Database colours setting"
+  },
+  "dbColorStyle_text": {
+    "message": "Coloured text",
+    "description": "Database colours setting"
+  },
+  "dbColorStyle_none": {
+    "message": "No colours",
+    "description": "Database colours setting"
+  },
+  "dbColorShowLabel_label": {
+    "message": "Also show the database name next to each entry",
+    "description": "Database colours setting"
+  }
 }

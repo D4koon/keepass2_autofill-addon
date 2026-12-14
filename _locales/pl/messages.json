@@ -822,5 +822,57 @@
     "list_version_upgrade_current": {
         "message": "KeeLink jest teraz rozwijany jako niezależny fork Kee obsługujący wyłącznie KeePass;Integracja z Kee Vault i jej funkcje kont online zostały usunięte;Wewnętrzne porządki i poprawki błędów",
         "description": "Changes for the current version. Multiple items MUST be separated by a semicolon (;). Do not use a semi-colon except as a list-item (new line) separator."
+    },
+    "dbColors_heading": {
+        "message": "Kolory baz danych",
+        "description": "Database colours setting"
+    },
+    "dbColors_explanation": {
+        "message": "Wpisy są kolorowane według bazy KeePass, z której pochodzą. Dodaj nazwę bazy (taką jak w KeePass: Ustawienia bazy > Nazwa, a gdy jest pusta – nazwę pliku bez .kdbx) i wybierz kolor. Bazy spoza listy dostają kolor automatycznie.",
+        "description": "Database colours setting"
+    },
+    "dbColors_add_row": {
+        "message": "+ Dodaj bazę",
+        "description": "Database colours setting"
+    },
+    "dbColors_add_open": {
+        "message": "+ Dodaj otwarte bazy z KeePass",
+        "description": "Database colours setting"
+    },
+    "dbColors_name_placeholder": {
+        "message": "Nazwa bazy",
+        "description": "Database colours setting"
+    },
+    "dbColors_remove_row": {
+        "message": "Usuń",
+        "description": "Database colours setting"
+    },
+    "dbColorStyle_label": {
+        "message": "Styl koloru",
+        "description": "Database colours setting"
+    },
+    "dbColorStyle_barAndBackground": {
+        "message": "Pasek po lewej + jasne tło",
+        "description": "Database colours setting"
+    },
+    "dbColorStyle_bar": {
+        "message": "Pasek po lewej",
+        "description": "Database colours setting"
+    },
+    "dbColorStyle_background": {
+        "message": "Jasne tło",
+        "description": "Database colours setting"
+    },
+    "dbColorStyle_text": {
+        "message": "Kolorowy tekst",
+        "description": "Database colours setting"
+    },
+    "dbColorStyle_none": {
+        "message": "Bez kolorów",
+        "description": "Database colours setting"
+    },
+    "dbColorShowLabel_label": {
+        "message": "Pokazuj też nazwę bazy przy każdym wpisie",
+        "description": "Database colours setting"
     }
 }

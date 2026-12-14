@@ -1,7 +1,8 @@
 import { KeeLog } from "../common/Logger";
 import { configManager } from "../common/ConfigManager";
 import { Entry } from "../common/model/Entry";
-import {setup as i18nSetup } from "../common/i18n";
+import { setup as i18nSetup } from "../common/i18n";
+import { applyDbAppearance, dbAppearance } from "../common/dbColors";
 
 class NetworkAuth {
     public setupPage(entries: Entry[], realm: string, url: string, isProxy: boolean) {
@@ -64,6 +65,8 @@ class NetworkAuth {
                 usernameDisplayValue,
                 entry.title
             ]);
+
+            applyDbAppearance(loginItem, dbAppearance(entry.database, configManager.current));
 
             loginItem.addEventListener("keydown", this.keyboardNavHandler, false);
             loginItem.addEventListener(

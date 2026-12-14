@@ -7,7 +7,17 @@ import {
 } from "../common/config";
 import { KeeLog } from "../common/Logger";
 import { configManager } from "../common/ConfigManager";
-import {setup as i18nSetup } from "../common/i18n";
+import { setup as i18nSetup } from "../common/i18n";
+import {
+    applyDbAppearance,
+    autoColorForName,
+    dbAppearance,
+    DbColorEntry,
+    DbColorStyle,
+    dbDisplayName,
+    parseDbColorEntries,
+    serializeDbColorEntries
+} from "../common/dbColors";
 
 class SiteSearchResult extends SiteConfigNode {
     value: string;
@@ -100,10 +110,206 @@ function loadInitialConfig() {
     (document.getElementById("pref_keePassDBToOpen_label") as HTMLInputElement).value =
         configManager.current.keePassDBToOpen;
 
+    loadDbColorsConfig();
+
     setSiteSpecificConfigValues();
 }
 
+let openDatabasesForPreview: { name?: string; fileName?: string }[] = [];
+let dbColorsSaveTimer: number | undefined;
+
+function toHexColor(color: string, fallback = "#2e7d32"): string {
+    const trimmed = (color || "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase();
+    if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+        const [, r, g, b] = trimmed;
+        return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+    }
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return fallback;
+    ctx.fillStyle = "#010203";
+    ctx.fillStyle = trimmed;
+    const resolved = ctx.fillStyle;
+    return /^#[0-9a-f]{6}$/i.test(resolved) ? resolved.toLowerCase() : fallback;
+}
+
+function readDbColorEntriesFromUI(): DbColorEntry[] {
+    const rows = document.querySelectorAll("#dbColorsList .db-color-row");
+    const entries: DbColorEntry[] = [];
+    rows.forEach(row => {
+        const name = (row.querySelector(".db-color-name") as HTMLInputElement).value.trim();
+        const color = (row.querySelector(".db-color-picker") as HTMLInputElement).value;
+        if (name) entries.push({ name, color });
+    });
+    return entries;
+}
+
+function addDbColorRow(name = "", color = "") {
+    const container = document.getElementById("dbColorsList");
+    const row = document.createElement("div");
+    row.className = "db-color-row";
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "form-control input-sm db-color-name";
+    nameInput.setAttribute("list", "dbColorsOpenDbs");
+    nameInput.placeholder = $STR("dbColors_name_placeholder");
+    nameInput.value = name;
+
+    const picker = document.createElement("input");
+    picker.type = "color";
+    picker.className = "db-color-picker";
+    picker.setAttribute("list", "dbColorsKeePassPalette");
+    picker.value = toHexColor(color || (name ? autoColorForName(name) : "#00bfff"));
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn btn-default btn-sm db-color-remove";
+    removeBtn.title = $STR("dbColors_remove_row");
+    removeBtn.textContent = "×";
+
+    nameInput.addEventListener("input", scheduleSaveDbColors);
+    nameInput.addEventListener("change", saveDbColors);
+    picker.addEventListener("input", scheduleSaveDbColors);
+    picker.addEventListener("change", saveDbColors);
+    removeBtn.addEventListener("click", () => {
+        row.remove();
+        saveDbColors();
+        updateOpenDbsUi();
+    });
+
+    row.appendChild(nameInput);
+    row.appendChild(picker);
+    row.appendChild(removeBtn);
+    container.appendChild(row);
+    return nameInput;
+}
+
+function updateOpenDbsUi() {
+    const datalist = document.getElementById("dbColorsOpenDbs");
+    datalist.textContent = "";
+    const configured = new Set(
+        readDbColorEntriesFromUI().map(e => e.name.replace(/\.kdbx$/i, "").toLowerCase())
+    );
+    let missingCount = 0;
+    for (const db of openDatabasesForPreview) {
+        const display = dbDisplayName(db);
+        if (!display) continue;
+        const opt = document.createElement("option");
+        opt.value = display;
+        datalist.appendChild(opt);
+        if (!configured.has(display.toLowerCase())) missingCount++;
+    }
+    const addOpenBtn = document.getElementById("dbColorsAddOpen");
+    addOpenBtn.style.display = missingCount > 0 ? "" : "none";
+}
+
+function loadDbColorsConfig() {
+    const container = document.getElementById("dbColorsList");
+    container.textContent = "";
+    const entries = parseDbColorEntries(configManager.current.dbColors);
+    for (const entry of entries) {
+        addDbColorRow(entry.name, entry.color);
+    }
+    (document.getElementById("pref_dbColorStyle") as HTMLSelectElement).value =
+        configManager.current.dbColorStyle || "barAndBackground";
+    (document.getElementById("pref_dbColorShowLabel") as HTMLInputElement).checked =
+        !!configManager.current.dbColorShowLabel;
+    renderDbColorsPreview();
+    chrome.runtime
+        .sendMessage({ action: "GetOpenDatabases" })
+        .then((dbs: { name?: string; fileName?: string }[]) => {
+            if (Array.isArray(dbs) && dbs.length) {
+                openDatabasesForPreview = dbs;
+                updateOpenDbsUi();
+                renderDbColorsPreview();
+            }
+        })
+        .catch(() => {
+            // background may not respond if disconnected; fall back to configured/example names
+        });
+}
+
+function renderDbColorsPreview() {
+    const preview = document.getElementById("dbColorsPreview");
+    preview.textContent = "";
+    const entries = readDbColorEntriesFromUI();
+    const settings = {
+        dbColors: serializeDbColorEntries(entries),
+        dbColorStyle: (document.getElementById("pref_dbColorStyle") as HTMLSelectElement)
+            .value as DbColorStyle,
+        dbColorShowLabel: (document.getElementById("pref_dbColorShowLabel") as HTMLInputElement)
+            .checked
+    };
+
+    const previewDbs: { name?: string; fileName?: string }[] = [];
+    if (entries.length) {
+        for (const entry of entries) {
+            previewDbs.push({ name: entry.name });
+        }
+    } else if (openDatabasesForPreview.length) {
+        for (const db of openDatabasesForPreview) {
+            if (dbDisplayName(db)) previewDbs.push({ name: db.name, fileName: db.fileName });
+        }
+    }
+    if (!previewDbs.length) {
+        previewDbs.push({ name: "Tom" }, { name: "Office" }, { name: "Team" });
+    }
+
+    const list = document.createElement("ul");
+    list.id = "Kee-MatchedLoginsList";
+    for (const db of previewDbs) {
+        const li = document.createElement("li");
+        li.textContent = "user@example.com";
+        applyDbAppearance(li, dbAppearance(db, settings));
+        list.appendChild(li);
+    }
+    preview.appendChild(list);
+}
+
+function scheduleSaveDbColors() {
+    updateOpenDbsUi();
+    renderDbColorsPreview();
+    if (dbColorsSaveTimer !== undefined) window.clearTimeout(dbColorsSaveTimer);
+    dbColorsSaveTimer = window.setTimeout(saveDbColors, 200);
+}
+
+function saveDbColors() {
+    if (dbColorsSaveTimer !== undefined) {
+        window.clearTimeout(dbColorsSaveTimer);
+        dbColorsSaveTimer = undefined;
+    }
+    updateOpenDbsUi();
+    renderDbColorsPreview();
+    configManager.setASAP({
+        dbColors: serializeDbColorEntries(readDbColorEntriesFromUI()),
+        dbColorStyle: (document.getElementById("pref_dbColorStyle") as HTMLSelectElement)
+            .value as DbColorStyle,
+        dbColorShowLabel: (document.getElementById("pref_dbColorShowLabel") as HTMLInputElement)
+            .checked
+    });
+}
+
 function setupInputListeners() {
+    document.getElementById("dbColorsAddRow").addEventListener("click", () => {
+        const input = addDbColorRow();
+        input.focus();
+    });
+    document.getElementById("dbColorsAddOpen").addEventListener("click", () => {
+        const configured = new Set(
+            readDbColorEntriesFromUI().map(e => e.name.replace(/\.kdbx$/i, "").toLowerCase())
+        );
+        for (const db of openDatabasesForPreview) {
+            const display = dbDisplayName(db);
+            if (display && !configured.has(display.toLowerCase())) {
+                configured.add(display.toLowerCase());
+                addDbColorRow(display, autoColorForName(display));
+            }
+        }
+        saveDbColors();
+    });
+    document.getElementById("pref_dbColorStyle").addEventListener("change", saveDbColors);
+    document.getElementById("pref_dbColorShowLabel").addEventListener("change", saveDbColors);
     document
         .getElementById("pref_searchAllOpenDBs_label")
         .addEventListener("change", saveSearchAllOpenDBs);

@@ -76,6 +76,65 @@
                     </div>
                 </div>
 
+                <div class="panel panel-default" id="panelDbColors">
+                    <div class="panel-heading">
+                        <h3 class="panel-title" data-i18n="dbColors_heading"></h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="db-colors-explanation"><span data-i18n="dbColors_explanation"></span></div>
+                        <div id="dbColorsList"></div>
+                        <datalist id="dbColorsOpenDbs"></datalist>
+                        <datalist id="dbColorsKeePassPalette">
+                            <option value="#0040ff"></option>
+                            <option value="#bf00ff"></option>
+                            <option value="#ff0040"></option>
+                            <option value="#ffbf00"></option>
+                            <option value="#40ff00"></option>
+                            <option value="#00ffbf"></option>
+                            <option value="#0000ff"></option>
+                            <option value="#ff00ff"></option>
+                            <option value="#ff0000"></option>
+                            <option value="#ffff00"></option>
+                            <option value="#00ff00"></option>
+                            <option value="#00ffff"></option>
+                            <option value="#4000ff"></option>
+                            <option value="#ff00bf"></option>
+                            <option value="#ff4000"></option>
+                            <option value="#bfff00"></option>
+                            <option value="#00ff40"></option>
+                            <option value="#00bfff"></option>
+                            <option value="#8000ff"></option>
+                            <option value="#ff0080"></option>
+                            <option value="#ff8000"></option>
+                            <option value="#80ff00"></option>
+                            <option value="#00ff80"></option>
+                            <option value="#0080ff"></option>
+                        </datalist>
+                        <div class="db-colors-actions">
+                            <button type="button" class="btn btn-default btn-sm" id="dbColorsAddRow" data-i18n="dbColors_add_row"></button>
+                            <button type="button" class="btn btn-default btn-sm" id="dbColorsAddOpen" data-i18n="dbColors_add_open" style="display: none;"></button>
+                        </div>
+                        <div class="form-horizontal">
+                            <div class="form-group formSettingGroup">
+                                <div class="formSettingLabel"><span data-i18n="dbColorStyle_label"></span></div>
+                                <div class="formSettingDropdown">
+                                    <select class="form-control" id="pref_dbColorStyle">
+                                        <option value="barAndBackground" data-i18n="dbColorStyle_barAndBackground"></option>
+                                        <option value="bar" data-i18n="dbColorStyle_bar"></option>
+                                        <option value="background" data-i18n="dbColorStyle_background"></option>
+                                        <option value="text" data-i18n="dbColorStyle_text"></option>
+                                        <option value="none" data-i18n="dbColorStyle_none"></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="checkbox">
+                            <label><input type="checkbox" id="pref_dbColorShowLabel" /><span data-i18n="dbColorShowLabel_label"></span></label>
+                        </div>
+                        <div id="dbColorsPreview"></div>
+                    </div>
+                </div>
+
                 <div class="panel panel-default" id="panelFindingEntries">
                     <div class="panel-heading">
                         <h3 class="panel-title" data-i18n="pref_FindingEntries_heading"></h3>
