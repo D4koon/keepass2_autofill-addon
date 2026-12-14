@@ -75,6 +75,9 @@ defaultConfig.theme = null;
 defaultConfig.hideConfirmationAfterSave = false;
 defaultConfig.mustShowReleaseNotesAtStartup = false;
 defaultConfig.autoFillFieldsWithExistingValue = false;
+defaultConfig.dbColors = "";
+defaultConfig.dbColorStyle = "barAndBackground";
+defaultConfig.dbColorShowLabel = false;
 
 // Pristine snapshot taken before anything can mutate defaultConfig. Every
 // ConfigManager starts from its own copy of this rather than aliasing the shared

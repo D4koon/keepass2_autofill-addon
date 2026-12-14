@@ -3,7 +3,7 @@
         <template #default="{ isHovering, props }">
             <v-card
             v-bind="props"
-ref="card" :data-index="dataIndex" :tabindex="`${tabindex}`" :elevation="isHovering ? 12 : 3" class="my-2"
+ref="card" :data-index="dataIndex" :tabindex="`${tabindex}`" :elevation="isHovering ? 12 : 3" class="my-2" :class="{ 'kee-db-tint': dbTint }" :style="dbCardStyle"
                 :ripple="false" @focusin="focusin" @focusout="focusout"
                 @keyup.context-menu.stop.prevent="showFullDetails" @keyup.arrow-down.stop.prevent="nextInList"
                 @keyup.arrow-up.stop.prevent="prevInList" @keyup.arrow-right.stop.prevent="showFullDetails"
@@ -20,6 +20,10 @@ class="mr-3 ml-12 my-0"
                                 <v-container fluid class="ma-0 pa-0" style="padding: 0px;">
                                     <v-row no-gutters class="my-0">
                                         <v-col class="text-truncate">
+                                            <span
+                                                v-if="dbLook && dbLook.showLabel"
+                                                class="text-caption mr-1 px-1"
+                                                :style="`color:#fff; border-radius:3px; background-color:${dbLook.color}`">{{ dbLook.name }}</span>
                                             {{ entrySummary.title }}
                                         </v-col>
                                     </v-row>
@@ -128,6 +132,8 @@ import { EntrySummary } from "../../common/model/EntrySummary";
 import { tooltipDelay } from "../../common/Timings";
 import { mapState } from "pinia";
 import { $STR, $STRF } from "~/common/DollarPolyfills";
+import { configManager } from "../../common/ConfigManager";
+import { dbAppearance } from "../../common/dbColors";
 
 export default {
     components: { Field },
@@ -143,7 +149,31 @@ export default {
         tooltipDelay: tooltipDelay
     }),
     computed: {
-        ...mapState(useStore, ["saveState"]),
+        ...mapState(useStore, ["saveState", "KeePassDatabases"]),
+        dbLook: function () {
+            const e = this.entrySummary as EntrySummary;
+            if (!e) return null;
+            const db =
+                e.fullDetails?.database ||
+                (this.KeePassDatabases || []).find(d => d.fileName === e.dbFileName) ||
+                { fileName: e.dbFileName };
+            return dbAppearance(db, configManager.current);
+        },
+        dbTint: function () {
+            const a = this.dbLook;
+            return !!a && (a.style === "background" || a.style === "barAndBackground");
+        },
+        dbCardStyle: function () {
+            const a = this.dbLook;
+            if (!a) return "";
+            let style = "";
+            if (a.style === "bar" || a.style === "barAndBackground")
+                style += `border-left: 5px solid ${a.color};`;
+            if (a.style === "background" || a.style === "barAndBackground")
+                style += `background-image: linear-gradient(color-mix(in srgb, ${a.color} 14%, transparent), color-mix(in srgb, ${a.color} 14%, transparent));`;
+            if (a.style === "text") style += `color: ${a.color};`;
+            return style;
+        },
         titleStyle: function () {
             const e = this.entrySummary as EntrySummary;
             return (
@@ -351,3 +381,9 @@ export default {
     }
 };
 </script>
+
+<style>
+.kee-db-tint .v-sheet {
+    background-color: transparent !important;
+}
+</style>

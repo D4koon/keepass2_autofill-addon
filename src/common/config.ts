@@ -1,3 +1,5 @@
+import type { DbColorStyle } from "./dbColors";
+
 export type SiteConfigMethod = "Exact" | "Prefix" | "Regex";
 export type SiteConfigTarget = "Domain" | "Host" | "Page";
 export type SiteConfigNodeType = "Migration" | "User" | "Default" | "Auto";
@@ -93,4 +95,7 @@ export class Config {
     hideConfirmationAfterSave: boolean;
     mustShowReleaseNotesAtStartup: boolean;
     autoFillFieldsWithExistingValue: boolean;
+    dbColors: string;
+    dbColorStyle: DbColorStyle;
+    dbColorShowLabel: boolean;
 }

@@ -3,7 +3,9 @@ import { KeeLog } from "../common/Logger";
 import { Action } from "../common/Action";
 import { AddonMessage } from "../common/AddonMessage";
 import { Entry } from "../common/model/Entry";
-import {setup as i18nSetup } from "../common/i18n";
+import { setup as i18nSetup } from "../common/i18n";
+import { configManager } from "../common/ConfigManager";
+import { applyDbAppearance, dbAppearance } from "../common/dbColors";
 
 export class MatchedLoginsPanel {
     constructor(
@@ -56,6 +58,8 @@ export class MatchedLoginsPanel {
                 usernameDisplayValue,
                 entry.title
             ]);
+
+            applyDbAppearance(loginItem, dbAppearance(entry.database, configManager.current));
 
             const loginContextActions = this.createContextActions(entry);
             loginItem.appendChild(loginContextActions);
